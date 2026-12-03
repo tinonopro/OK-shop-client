@@ -1,71 +1,51 @@
 import { useState } from "react";
-import { Search, ShoppingBag, Heart, Menu, X } from "lucide-react";
+import { Link, NavLink } from "react-router";
+import { Menu, ShoppingBag, X } from "lucide-react";
+import { useCart } from "../hooks/useCart";
 
-type Props = {
-  cartCount: number;
-  favoriteCount: number;
-  favoritesOnly: boolean;
-  search: string;
-  onSearch: (value: string) => void;
-  onCart: () => void;
-  onFavorites: () => void;
-  onHome: () => void;
-};
-
-export default function Header({
-  cartCount,
-  favoriteCount,
-  favoritesOnly,
-  search,
-  onSearch,
-  onCart,
-  onFavorites,
-  onHome,
-}: Props) {
+export default function Header() {
+  const { count } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <header className="site-header">
-      <div className="top-note">OK Shop · Chọn lọc những món đồ tinh tế cho mỗi ngày</div>
+      <div className="top-note">
+        OK Shop · Chọn lọc những món đồ tinh tế cho mỗi ngày
+      </div>
       <div className="header-main container">
-        <button className="icon-button mobile-menu" aria-label="Mở menu" onClick={() => setMenuOpen(!menuOpen)}>
+        <button
+          className="icon-button mobile-menu"
+          aria-label="Mở menu"
+          onClick={() => setMenuOpen((prev) => !prev)}
+        >
           {menuOpen ? <X /> : <Menu />}
         </button>
-        <button className="brand" onClick={onHome} aria-label="OK Shop trang chủ">
+
+        <Link to="/" className="brand" aria-label="OK Shop trang chủ">
           <span className="brand-mark">ok</span>
-          <span>OK<span className="brand-light">shop</span><small>EVERYDAY, BEAUTIFULLY</small></span>
-        </button>
+          <span>
+            OK<span className="brand-light">shop</span>
+            <small>EVERYDAY, BEAUTIFULLY</small>
+          </span>
+        </Link>
+
         <nav className={menuOpen ? "main-nav open" : "main-nav"}>
-          <button onClick={() => { onHome(); setMenuOpen(false); }}>Trang chủ</button>
-          <a href="#products" onClick={() => setMenuOpen(false)}>Sản phẩm</a>
-          <a href="#footer" onClick={() => setMenuOpen(false)}>Liên hệ</a>
+          <NavLink to="/" end onClick={() => setMenuOpen(false)}>
+            Trang chủ
+          </NavLink>
+          <NavLink to="/about" onClick={() => setMenuOpen(false)}>
+            Giới thiệu
+          </NavLink>
+          <NavLink to="/cart" onClick={() => setMenuOpen(false)}>
+            Giỏ hàng
+          </NavLink>
         </nav>
+
         <div className="header-actions">
-          <label className="search-box">
-            <Search size={17} />
-            <input
-              value={search}
-              onChange={(e) => onSearch(e.target.value)}
-              placeholder="Tìm kiếm sản phẩm..."
-            />
-          </label>
-          <button
-            className={favoritesOnly ? "icon-button has-count active-icon" : "icon-button has-count"}
-            onClick={onFavorites}
-            aria-label="Yêu thích"
-            title="Sản phẩm yêu thích"
-          >
-            <Heart fill={favoritesOnly ? "currentColor" : "none"} />
-            {favoriteCount > 0 && <span className="count">{favoriteCount}</span>}
-          </button>
-          <button
-            className="icon-button has-count"
-            onClick={onCart}
-            aria-label="Giỏ hàng"
-            title="Giỏ hàng"
-          >
-            <ShoppingBag />
-            {cartCount > 0 && <span className="count">{cartCount}</span>}
-          </button>
+          <Link to="/cart" className="cart-link" aria-label="Giỏ hàng">
+            <ShoppingBag size={17} />
+            <span>Giỏ hàng ({count})</span>
+          </Link>
         </div>
       </div>
     </header>

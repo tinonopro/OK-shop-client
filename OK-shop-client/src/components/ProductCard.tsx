@@ -1,42 +1,45 @@
-import { Heart, Star } from "lucide-react";
-import type { Product } from "../types.ts";
-import { formatPrice } from "../utils/format.ts";
+import { Link } from "react-router";
+import { Star } from "lucide-react";
+import type { Product } from "../types";
+import { formatPrice } from "../utils/format";
+import { useCart } from "../hooks/useCart";
 
 type Props = {
   product: Product;
-  favorite: boolean;
-  onFavorite: (id: number) => void;
-  onAdd: (product: Product) => void;
 };
 
-export default function ProductCard({ product, favorite, onFavorite, onAdd }: Props) {
+export default function ProductCard({ product }: Props) {
+  const { add } = useCart();
   const outOfStock = product.stock === 0;
+
   return (
     <article className="product-card">
-      <div className="product-image-wrap">
+      <Link to={`/products/${product.id}`} className="product-image-wrap">
         <img
           src={product.image}
           alt={product.name}
           loading="lazy"
           onError={(e) => {
-            e.currentTarget.src = "https://placehold.co/700x700/F0E8DE/765A48?text=OK+Shop";
+            e.currentTarget.src =
+              "https://placehold.co/700x700/F0E8DE/765A48?text=OK+Shop";
           }}
         />
         {product.badge && <span className="product-badge">{product.badge}</span>}
         {outOfStock && <span className="sold-out">Hết hàng</span>}
-        <button
-          className={favorite ? "favorite-button selected" : "favorite-button"}
-          aria-label={favorite ? "Bỏ yêu thích" : "Thêm vào yêu thích"}
-          onClick={() => onFavorite(product.id)}
-        >
-          <Heart size={17} fill={favorite ? "currentColor" : "none"} />
-        </button>
-      </div>
+      </Link>
       <div className="product-info">
-        <span className="product-category">{product.category}</span>
-        <h3 className="product-name">{product.name}</h3>
+        <Link
+          to={`/category/${encodeURIComponent(product.category)}`}
+          className="product-category"
+        >
+          {product.category}
+        </Link>
+        <Link to={`/products/${product.id}`} className="product-name">
+          {product.name}
+        </Link>
         <div className="rating">
-          <Star size={13} fill="currentColor" /> {product.rating} <span>({product.reviews} đánh giá)</span>
+          <Star size={13} fill="currentColor" /> {product.rating}{" "}
+          <span>({product.reviews} đánh giá)</span>
         </div>
         <div className="product-bottom">
           <div>
@@ -46,7 +49,7 @@ export default function ProductCard({ product, favorite, onFavorite, onAdd }: Pr
           <button
             className="btn-add"
             disabled={outOfStock}
-            onClick={() => onAdd(product)}
+            onClick={() => add(product)}
           >
             {outOfStock ? "Hết hàng" : "Thêm vào giỏ"}
           </button>

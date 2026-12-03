@@ -1,5 +1,5 @@
 import { SlidersHorizontal } from "lucide-react";
-import type { Product } from "../types.ts";
+import type { Product } from "../types";
 import ProductCard from "./ProductCard";
 
 type Props = {
@@ -8,11 +8,8 @@ type Props = {
   title: string;
   subtitle?: string;
   items: Product[];
-  favorites: number[];
-  sort: string;
-  onSort: (value: string) => void;
-  onFavorite: (id: number) => void;
-  onAdd: (product: Product) => void;
+  sort?: string;
+  onSort?: (value: string) => void;
 };
 
 export default function ProductList({
@@ -21,11 +18,8 @@ export default function ProductList({
   title,
   subtitle,
   items,
-  favorites,
   sort,
   onSort,
-  onFavorite,
-  onAdd,
 }: Props) {
   return (
     <section className="products-section container" id={id}>
@@ -35,26 +29,26 @@ export default function ProductList({
           <h2>{title}</h2>
           {subtitle && <p>{subtitle}</p>}
         </div>
-        <label className="sort-select">
-          <SlidersHorizontal size={16} />
-          <select value={sort} onChange={(e) => onSort(e.target.value)} aria-label="Sắp xếp sản phẩm">
-            <option value="featured">Sắp xếp: Nổi bật</option>
-            <option value="low">Giá: Thấp đến cao</option>
-            <option value="high">Giá: Cao đến thấp</option>
-            <option value="name">Tên A–Z</option>
-          </select>
-        </label>
+        {onSort && sort !== undefined && (
+          <label className="sort-select">
+            <SlidersHorizontal size={16} />
+            <select
+              value={sort}
+              onChange={(e) => onSort(e.target.value)}
+              aria-label="Sắp xếp sản phẩm"
+            >
+              <option value="featured">Sắp xếp: Nổi bật</option>
+              <option value="low">Giá: Thấp đến cao</option>
+              <option value="high">Giá: Cao đến thấp</option>
+              <option value="name">Tên A–Z</option>
+            </select>
+          </label>
+        )}
       </div>
       {items.length ? (
         <div className="product-grid">
           {items.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              favorite={favorites.includes(product.id)}
-              onFavorite={onFavorite}
-              onAdd={onAdd}
-            />
+            <ProductCard key={product.id} product={product} />
           ))}
         </div>
       ) : (
